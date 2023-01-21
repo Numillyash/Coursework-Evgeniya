@@ -86,7 +86,7 @@ void swap_lines_in_district() {
 
 	// swaping lines
 	for (int j = 0; j != 9; j++) {
-		swap(field[line1][j].value, field[line2][j].value);
+		swap((*(*(field+line1)+j)).value, (*(*(field + line2) + j)).value);
 	}
 }
 
@@ -133,33 +133,21 @@ void swap_districts_horizontal() {
 	if ((district1 == 0 && district2 == 1) || (district1 == 1 && district2 == 0)) {
 		for (int j = 0; j != 9; j++) {
 			swap(field[0][j].value, field[3][j].value);
-		}
-		for (int j = 0; j != 9; j++) {
 			swap(field[1][j].value, field[4][j].value);
-		}
-		for (int j = 0; j != 9; j++) {
 			swap(field[2][j].value, field[5][j].value);
 		}
 	}
 	else if ((district1 == 0 && district2 == 2) || (district1 == 2 && district2 == 0)) {
 		for (int j = 0; j != 9; j++) {
 			swap(field[0][j].value, field[6][j].value);
-		}
-		for (int j = 0; j != 9; j++) {
 			swap(field[1][j].value, field[7][j].value);
-		}
-		for (int j = 0; j != 9; j++) {
 			swap(field[2][j].value, field[8][j].value);
 		}
 	}
 	else if ((district1 == 1 && district2 == 2) || (district1 == 2 && district2 == 1)) {
 		for (int j = 0; j != 9; j++) {
 			swap(field[3][j].value, field[6][j].value);
-		}
-		for (int j = 0; j != 9; j++) {
 			swap(field[4][j].value, field[7][j].value);
-		}
-		for (int j = 0; j != 9; j++) {
 			swap(field[5][j].value, field[8][j].value);
 		}
 	}
@@ -180,33 +168,21 @@ void swap_districts_vertical() {
 	if ((district1 == 0 && district2 == 1) || (district1 == 1 && district2 == 0)) {
 		for (int i = 0; i != 9; i++) {
 			swap(field[i][0].value, field[i][3].value);
-		}
-		for (int i = 0; i != 9; i++) {
 			swap(field[i][1].value, field[i][4].value);
-		}
-		for (int i = 0; i != 9; i++) {
 			swap(field[i][2].value, field[i][5].value);
 		}
 	}
 	else if ((district1 == 0 && district2 == 2) || (district1 == 2 && district2 == 0)) {
 		for (int i = 0; i != 9; i++) {
 			swap(field[i][0].value, field[i][6].value);
-		}
-		for (int i = 0; i != 9; i++) {
 			swap(field[i][1].value, field[i][7].value);
-		}
-		for (int i = 0; i != 9; i++) {
 			swap(field[i][2].value, field[i][8].value);
 		}
 	}
 	else if ((district1 == 1 && district2 == 2) || (district1 == 2 && district2 == 1)) {
 		for (int i = 0; i != 9; i++) {
 			swap(field[i][3].value, field[i][6].value);
-		}
-		for (int i = 0; i != 9; i++) {
 			swap(field[i][4].value, field[i][7].value);
-		}
-		for (int i = 0; i != 9; i++) {
 			swap(field[i][5].value, field[i][8].value);
 		}
 	}
@@ -267,13 +243,13 @@ void generate_field(int help_var_for_difficult) {
 			field[i][j].used = 0; // filled
 
 			// init sectors (from 0 to 8)
-			if (i <= 2 && j <= 2) {
+			if (i / 3 == 0 && j / 3 == 0) {
 				field[i][j].sector = 0;
 			}
-			else if (i <= 2 && (j >= 3 && j <= 5)) {
+			else if (i / 3 == 0 && j/3 == 1) {
 				field[i][j].sector = 1;
 			}
-			else if (i <= 2 && (j >= 6 && j <= 8)) {
+			else if (i / 3 == 0 && j / 3 == 2) {
 				field[i][j].sector = 2;
 			}
 			else if ((i >= 3 && i <= 5) && j <= 2) {
@@ -684,6 +660,8 @@ int solver_try() { // x - line, y - row
 		}
 	}
 
+
+
 	//если клетка найдена то поднимаем флаг неполного решения
 	flag_not_a_full_solve = 0;
 	for (int i = 0; i != 9; i++) {
@@ -742,7 +720,6 @@ void About(HWND hwnd) {
 }
 
 // graphical messages interpretator
-
 LRESULT WINAPI WndProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam) {
 	if (message == WM_DESTROY) { // close a window
 		PostQuitMessage(0);
@@ -781,7 +758,11 @@ LRESULT WINAPI WndProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam) {
 						SetWindowTextA(temp_hwnd, to_string(field_for_game[i][j].value).c_str());
 					}
 
-					id_of_cells++;
+					__asm {
+						mov eax, id_of_cells
+						add eax, 1 //inc eax
+						mov id_of_cells, eax
+					}
 				}
 			}
 		}
@@ -822,7 +803,11 @@ LRESULT WINAPI WndProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam) {
 					}
 				}
 				y = 0;
-				x++;
+				__asm {
+					mov eax, x
+					add eax, 1
+					mov x, eax
+				}
 
 				line_of_users_sudoku = "";
 			}
@@ -1065,10 +1050,10 @@ int main() {
 		DispatchMessage(&msg);
 
 		// set status of winner
-		if (you_win == 1 && you_use_autosolve == 0) {
+		if (you_win && !you_use_autosolve) {
 			SetWindowTextA(static_status, "CORRECT");
 		}
-		else if (you_win == 0 && you_use_autosolve == 0 && show_flag_winner == 1) {
+		else if (!you_win && !you_use_autosolve && show_flag_winner) {
 			SetWindowTextA(static_status, "MISTAKES");
 		}
 	}
