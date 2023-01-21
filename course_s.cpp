@@ -646,6 +646,31 @@ int checker(int x, int y, int number) { // x - line, y - row; number can't be a 
 
 
 int solver_try() { // x - line, y - row
+	/*bool flag_not_a_full_solve = false;
+
+	int x = 0;
+	int y = 0;*/
+	////ищем пустую клутку
+	//for (int i = 0; i != 9; i++) {
+	//	for (int j = 0; j != 9; j++) {
+	//		if (!field_for_game[i][j].value) {
+	//			x = i;
+	//			y = j;
+	//			flag_not_a_full_solve = true;
+	//			break;
+	//		}
+	//	}
+	//	if (flag_not_a_full_solve) {
+	//		break;
+	//	}
+	//}
+	//// Можно сделать список с пустыми клетками
+
+	////если флаг не был поднят - решение полное
+	//if (!flag_not_a_full_solve) {
+	//	return 1;
+	//}
+
 	int flag_not_a_full_solve = 0;
 
 	int x = 0;
@@ -696,7 +721,8 @@ int solver_try() { // x - line, y - row
 			field_for_game[x][y].value = 0;
 		}
 	}
-
+	// концепция "что сюда можно поставить"
+	// добавить замер времени
 	return 0;
 }
 
